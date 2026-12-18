@@ -1,7 +1,10 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-const url = import.meta.env.VITE_SUPABASE_URL;
-const key = import.meta.env.VITE_SUPABASE_KEY;
+// القيم الافتراضية عامة بطبيعتها (مفتاح publishable)، والحماية الفعلية من صلاحيات RLS في قاعدة البيانات.
+// متغيرات البيئة تتقدّم عليها إن وُجدت. ضع VITE_LOCAL_ONLY=1 لتشغيل الوضع المحلي فقط.
+const local = import.meta.env.VITE_LOCAL_ONLY === '1';
+const url = local ? undefined : import.meta.env.VITE_SUPABASE_URL || 'https://cfwwueoxkovtzbcjpabc.supabase.co';
+const key = local ? undefined : import.meta.env.VITE_SUPABASE_KEY || 'sb_publishable_4CLcF7SL5Fjpt7AESoZ89Q_L3z7KnTJ';
 
 /** موجود فقط إذا ضُبطت متغيرات Supabase؛ بدونها يعمل الموقع بالحفظ المحلي */
 export const sb: SupabaseClient | null = url && key ? createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true } }) : null;
