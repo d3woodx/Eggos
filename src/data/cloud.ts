@@ -10,7 +10,7 @@ const key = local ? undefined : import.meta.env.VITE_SUPABASE_KEY || 'sb_publish
 export const sb: SupabaseClient | null = url && key ? createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true } }) : null;
 export const isCloud = !!sb;
 
-export const COLLECTIONS = ['flock', 'production', 'feedPurchases', 'feedUsage', 'sales', 'collections', 'expenses', 'assets', 'income', 'adjustments', 'reminders'] as const;
+export const COLLECTIONS = ['flock', 'production', 'feedPurchases', 'feedUsage', 'sales', 'collections', 'expenses', 'assets', 'income', 'capital', 'adjustments', 'reminders'] as const;
 
 export interface RecordRow {
   id: string;

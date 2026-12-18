@@ -107,6 +107,16 @@ export interface OtherIncome extends Meta {
   amount: Baisa;
 }
 
+/** حركات التمويل: رأس مال، مسحوبات المالك، قروض وسدادها */
+export type CapitalType = 'capital' | 'drawing' | 'loan' | 'repay';
+export interface CapitalMove extends Meta {
+  date: ISODate;
+  type: CapitalType;
+  amount: Baisa;
+  method: 'cash' | 'transfer';
+  notes?: string;
+}
+
 export interface StockAdjustment extends Meta {
   date: ISODate;
   eggs: number; // سالب = نقص (تالف في المخزن/فرق جرد)
@@ -148,6 +158,7 @@ export interface Data {
   expenses: Expense[];
   assets: AssetPurchase[];
   income: OtherIncome[];
+  capital: CapitalMove[];
   adjustments: StockAdjustment[];
   reminders: Reminder[];
   audit: AuditEntry[];

@@ -1,11 +1,16 @@
 import { useState } from 'react';
-import { useData } from '../data/store';
+import { store, useData } from '../data/store';
+import { balanceSheet, CAPITAL_LABEL, capitalSign, cashFlow, incomeStatement } from '../domain/finance';
+import type { CapitalType } from '../domain/types';
 import { active, damagedEggs, feedCost, feedKgOn, liveHens, productionOn, productionRate, report, saleEggs, saleTotal, sellableAdded, eggStock } from '../domain/calc';
 import { eachDay, fmtDate, monthEnd, monthStart, today, yearEnd, yearStart } from '../domain/dates';
 import { num, omr } from '../domain/money';
-import { downloadCSV } from '../components/ui';
+import { CancelBtn, Empty, Field, NumIn, PAY_LABEL, downloadCSV, toast } from '../components/ui';
+import { toBaisa } from '../domain/money';
 
 type Period = 'day' | 'month' | 'year' | 'custom';
+type View = 'summary' | 'income' | 'cash' | 'balance' | 'capital';
+const VIEWS: [View, string][] = [['summary', 'الملخص'], ['income', 'قائمة الدخل'], ['cash', 'التدفقات النقدية'], ['balance', 'الميزانية العمومية'], ['capital', 'رأس المال والتمويل']];
 
 export default function Reports() {
   const d = useData();
@@ -22,6 +27,10 @@ export default function Reports() {
     : period === 'year' ? [yearStart(year + '-01-01'), clip(yearEnd(year + '-01-01'))]
     : [range.from, range.to];
   const r = report(d, from, to);
+  const [view, setView] = useState<View>('summary');
+  const is = incomeStatement(d, from, to);
+  const cf = cashFlow(d, from, to);
+  const bs = balanceSheet(d, to);
   const s = d.settings;
   const title = `تقرير ${fmtDate(from)}${from !== to ? ' — ' + fmtDate(to) : ''}`;
 
@@ -32,6 +41,11 @@ export default function Reports() {
       ['العلف المستهلك كجم', r.feedKg.toFixed(1)], ['تكلفة العلف', omr(r.feedCost)], ['مجمل الربح', omr(r.grossProfit)], ['الإيجار', omr(r.rent)],
       ...Object.entries(r.byCategory).map(([k, v]) => [k, omr(v)]), ['المصروفات التشغيلية', omr(r.opex)], ['صافي الربح التقديري', omr(r.netProfit)],
       ['تكلفة البيضة', (r.costPerEgg / 1000).toFixed(3)], ['تكلفة العبوة', (r.costPerPack / 1000).toFixed(3)], ['مخزون نهاية الفترة', r.stockEnd],
+      [], ['قائمة الدخل'], ['المبيعات', omr(is.revenue)], ['إيرادات أخرى', omr(is.otherIncome)], ['تكلفة العلف', omr(-is.feedExpense)], ['مجمل الربح', omr(is.grossProfit)],
+      ...(is.rent ? [['الإيجار', omr(-is.rent)]] : []), ...Object.entries(is.byCategory).map(([k, v]) => [k, omr(-v)]), ['صافي الربح', omr(is.netProfit)],
+      [], ['التدفقات النقدية'], ['صافي التشغيل', omr(cf.operating)], ['صافي الاستثمار', omr(cf.investing)], ['صافي التمويل', omr(cf.financing)], ['النقد أول الفترة', omr(cf.opening)], ['النقد آخر الفترة', omr(cf.closing)],
+      [], [`الميزانية العمومية في ${to}`], ['النقد', omr(bs.cash)], ['ذمم العملاء', omr(bs.receivables)], ['مخزون العلف', omr(bs.feedInventory)], ['إيجار مدفوع مقدماً', omr(bs.prepaidRent)], ['الأصول الثابتة', omr(bs.fixedAssets)], ['إجمالي الأصول', omr(bs.totalAssets)],
+      ['القروض', omr(bs.loans)], ['إيجار مستحق', omr(bs.rentPayable)], ['إجمالي الالتزامات', omr(bs.totalLiabilities)], ['رأس المال', omr(bs.capital)], ['المسحوبات', omr(-bs.drawings)], ['الأرباح المحتجزة', omr(bs.retained)], ['إجمالي حقوق الملكية', omr(bs.totalEquity)], ['الالتزامات + حقوق الملكية', omr(bs.totalLE)],
       [], ['التاريخ', 'الدجاج الحي', 'المنتج', 'التالف', 'الداخلي', 'للمخزون', 'النسبة %', 'المباع (بيض)', 'الإيراد', 'علف كجم', 'تكلفة العلف', 'المصروفات', 'رصيد البيض']];
     for (const x of eachDay(from, to)) {
       const p = productionOn(d, x);
@@ -63,7 +77,15 @@ export default function Reports() {
         <button className="btn2" onClick={exportCSV}>تصدير Excel</button>
         <button className="btn2" onClick={() => window.print()}>PDF / طباعة</button>
       </div>
-      <h2 style={{ fontSize: 18 }}>{title} <span className="sub">({r.days} يوم)</span></h2>
+      <div className="actions no-print" style={{ flexWrap: 'nowrap', overflowX: 'auto', paddingBottom: 2 }}>
+        {VIEWS.map(([k, l]) => <button key={k} className={`pill${view === k ? ' on' : ''}`} style={{ whiteSpace: 'nowrap' }} onClick={() => setView(k)}>{l}</button>)}
+      </div>
+      <h2 style={{ fontSize: 18 }}>{view === 'balance' ? `الميزانية العمومية كما في ${fmtDate(to)}` : title} {view !== 'balance' && <span className="sub">({r.days} يوم)</span>}</h2>
+      {view === 'income' && <IncomeView is={is} />}
+      {view === 'cash' && <CashView cf={cf} />}
+      {view === 'balance' && <BalanceView bs={bs} />}
+      {view === 'capital' && <CapitalView />}
+      {view === 'summary' && <>
       <div className="row">
         <div className="card" style={{ flex: '1 1 380px' }}>
           <h2>قائمة الربح التشغيلي</h2>
@@ -116,6 +138,7 @@ export default function Reports() {
           <div className="note" style={{ marginTop: 10 }}>شراء العلف مقدماً أو دفع الإيجار سنوياً يقلل النقد المتاح دون أن يظهر كاملاً في ربح الشهر.</div>
         </div>
       </div>
+      </>}
     </>
   );
 }
@@ -123,3 +146,140 @@ export default function Reports() {
 const Row = ({ l, v, bold, neg }: { l: string; v: number; bold?: boolean; neg?: boolean }) => (
     <tr><th scope="row" style={{ background: '#fff', color: 'var(--ink)', fontWeight: bold ? 700 : 500 }}>{l}</th><td style={{ fontWeight: bold ? 700 : 400, textAlign: 'left' }}>{neg ? `(${omr(v)})` : omr(v)}</td></tr>
   );
+
+const Line = ({ l, v, bold, neg, sub, top }: { l: string; v: number; bold?: boolean; neg?: boolean; sub?: boolean; top?: boolean }) => (
+  <tr style={top ? { borderTop: '2px solid var(--line)' } : undefined}>
+    <th scope="row" style={{ background: '#fff', color: sub ? 'var(--muted)' : 'var(--ink)', fontWeight: bold ? 700 : 500, paddingInlineStart: sub ? 22 : undefined }}>{l}</th>
+    <td style={{ fontWeight: bold ? 700 : 400, textAlign: 'left', whiteSpace: 'nowrap', color: v < 0 || (neg && v) ? 'var(--red-t)' : undefined }}>{neg && v ? `(${omr(v)})` : v < 0 ? `(${omr(-v)})` : omr(v)}</td>
+  </tr>
+);
+const Section = ({ t }: { t: string }) => <tr><td colSpan={2} style={{ background: 'var(--bg)', fontWeight: 700, color: 'var(--green-d)' }}>{t}</td></tr>;
+
+const IncomeView = ({ is }: { is: ReturnType<typeof incomeStatement> }) => (
+  <div className="card">
+    <table className="t"><tbody>
+      <Section t="الإيرادات" />
+      <Line l="مبيعات البيض" v={is.revenue} sub />
+      {is.otherIncome > 0 && <Line l="إيرادات أخرى" v={is.otherIncome} sub />}
+      <Line l="إجمالي الإيرادات" v={is.totalRevenue} bold />
+      <Section t="تكلفة الإنتاج" />
+      <Line l="مخزون العلف أول الفترة" v={is.feedInvStart} sub />
+      <Line l="+ مشتريات العلف" v={is.feedPurchases} sub />
+      <Line l="− مخزون العلف آخر الفترة" v={is.feedInvEnd} sub />
+      <Line l="تكلفة العلف المستهلك" v={is.feedExpense} neg />
+      <Line l="مجمل الربح" v={is.grossProfit} bold top />
+      <Section t="المصروفات التشغيلية" />
+      {is.rent > 0 && <Line l="الإيجار (المحمّل على الفترة)" v={is.rent} neg sub />}
+      {Object.entries(is.byCategory).map(([k, v]) => <Line key={k} l={k} v={v} neg sub />)}
+      <Line l="إجمالي المصروفات التشغيلية" v={is.opex} neg bold />
+    </tbody>
+    <tfoot><tr><td>صافي الربح (الخسارة)</td><td style={{ textAlign: 'left', color: is.netProfit < 0 ? 'var(--red-t)' : 'var(--green-t)' }}>{is.netProfit < 0 ? `(${omr(-is.netProfit)})` : omr(is.netProfit)}</td></tr></tfoot></table>
+    <div className="note" style={{ marginTop: 10 }}>العلف يُقيَّم بسعر الكيس في الإعدادات. شراء الأصول والدجاج يظهر في الميزانية وليس مصروفاً (بدون إهلاك حالياً). رأس المال والقروض لا تدخل في الربح.</div>
+  </div>
+);
+
+const CashView = ({ cf }: { cf: ReturnType<typeof cashFlow> }) => (
+  <div className="card">
+    <table className="t"><tbody>
+      <Section t="الأنشطة التشغيلية" />
+      <Line l="المحصّل من العملاء" v={cf.fromCustomers} sub />
+      {cf.otherIncome > 0 && <Line l="إيرادات أخرى" v={cf.otherIncome} sub />}
+      <Line l="المدفوع لشراء العلف" v={cf.feedPaid} neg sub />
+      <Line l="المصروفات المدفوعة" v={cf.expensesPaid} neg sub />
+      <Line l="صافي النقد من التشغيل" v={cf.operating} bold />
+      <Section t="الأنشطة الاستثمارية" />
+      <Line l="شراء أصول وتجهيزات ودجاج" v={cf.assetsPaid} neg sub />
+      <Line l="صافي النقد من الاستثمار" v={cf.investing} bold />
+      <Section t="الأنشطة التمويلية" />
+      <Line l="رأس مال مضاف" v={cf.capitalIn} sub />
+      <Line l="مسحوبات المالك" v={cf.drawings} neg sub />
+      <Line l="قروض مستلمة" v={cf.loansIn} sub />
+      <Line l="سداد قروض" v={cf.loansRepaid} neg sub />
+      <Line l="صافي النقد من التمويل" v={cf.financing} bold />
+      <Line l="صافي التغير في النقد" v={cf.net} bold top />
+      <Line l="النقد أول الفترة" v={cf.opening} />
+    </tbody>
+    <tfoot><tr><td>النقد آخر الفترة</td><td style={{ textAlign: 'left' }}>{cf.closing < 0 ? `(${omr(-cf.closing)})` : omr(cf.closing)}</td></tr></tfoot></table>
+    {cf.closing < 0 && <div className="alert err" style={{ marginTop: 10 }}>النقد بالسالب: يعني إن فيه مصاريف مدفوعة ما سُجّل لها رأس مال. أضف رأس المال من «رأس المال والتمويل».</div>}
+  </div>
+);
+
+const BalanceView = ({ bs }: { bs: ReturnType<typeof balanceSheet> }) => (
+  <div className="row">
+    <div className="card" style={{ flex: '1 1 320px' }}>
+      <table className="t"><tbody>
+        <Section t="الأصول المتداولة" />
+        <Line l="النقد والبنك" v={bs.cash} sub />
+        <Line l="ذمم العملاء (آجل)" v={bs.receivables} sub />
+        <Line l="مخزون العلف" v={bs.feedInventory} sub />
+        {bs.prepaidRent > 0 && <Line l="إيجار مدفوع مقدماً" v={bs.prepaidRent} sub />}
+        <Line l="إجمالي الأصول المتداولة" v={bs.currentAssets} bold />
+        <Section t="الأصول الثابتة" />
+        <Line l="أصول وتجهيزات ودجاج (بالتكلفة)" v={bs.fixedAssets} sub />
+      </tbody>
+      <tfoot><tr><td>إجمالي الأصول</td><td style={{ textAlign: 'left' }}>{omr(bs.totalAssets)}</td></tr></tfoot></table>
+    </div>
+    <div className="card" style={{ flex: '1 1 320px' }}>
+      <table className="t"><tbody>
+        <Section t="الالتزامات" />
+        <Line l="قروض" v={bs.loans} sub />
+        {bs.rentPayable > 0 && <Line l="إيجار مستحق" v={bs.rentPayable} sub />}
+        <Line l="إجمالي الالتزامات" v={bs.totalLiabilities} bold />
+        <Section t="حقوق الملكية" />
+        <Line l="رأس المال" v={bs.capital} sub />
+        <Line l="مسحوبات المالك" v={bs.drawings} neg sub />
+        <Line l="الأرباح (الخسائر) المحتجزة" v={bs.retained} sub />
+        <Line l="إجمالي حقوق الملكية" v={bs.totalEquity} bold />
+      </tbody>
+      <tfoot><tr><td>الالتزامات + حقوق الملكية</td><td style={{ textAlign: 'left' }}>{omr(bs.totalLE)}</td></tr></tfoot></table>
+      <div className={`alert ${bs.diff === 0 ? 'info' : 'err'}`} style={{ marginTop: 10 }}>{bs.diff === 0 ? '✓ الميزانية متوازنة' : `فرق ${omr(bs.diff)}`}</div>
+    </div>
+  </div>
+);
+
+const CapitalView = () => {
+  const d = useData();
+  const t = today();
+  const [f, setF] = useState({ date: t, type: 'capital' as CapitalType, amount: '', method: 'cash' as 'cash' | 'transfer', notes: '' });
+  const save = () => {
+    const amount = toBaisa(f.amount);
+    if (!amount) return toast('أدخل المبلغ');
+    store.add('capital', { date: f.date, type: f.type, amount, method: f.method, notes: f.notes.trim() || undefined }, `${CAPITAL_LABEL[f.type]}: ${omr(amount)}`);
+    toast('تم الحفظ');
+    setF({ ...f, amount: '', notes: '' });
+  };
+  const list = [...(d.capital ?? [])].sort((a, b) => b.date.localeCompare(a.date));
+  return (
+    <div className="row">
+      <div className="card form" style={{ flex: '1 1 320px' }}>
+        <h2>حركة مالية جديدة</h2>
+        <div className="g2">
+          {(Object.keys(CAPITAL_LABEL) as CapitalType[]).map((k) => (
+            <button key={k} className={`pill${f.type === k ? ' on' : ''}`} onClick={() => setF({ ...f, type: k })}>{CAPITAL_LABEL[k]}</button>
+          ))}
+        </div>
+        <div className="g2">
+          <Field label="التاريخ"><input className="in" type="date" value={f.date} max={t} onChange={(e) => setF({ ...f, date: e.target.value })} /></Field>
+          <Field label="المبلغ (ر.ع)"><NumIn decimals value={f.amount} onChange={(v) => setF({ ...f, amount: v })} /></Field>
+          <Field label="الطريقة"><select className="in" value={f.method} onChange={(e) => setF({ ...f, method: e.target.value as 'cash' | 'transfer' })}><option value="cash">نقد</option><option value="transfer">تحويل</option></select></Field>
+          <Field label="ملاحظات (اختياري)"><input className="in" value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></Field>
+        </div>
+        <button className="btn" onClick={save}>حفظ الحركة</button>
+        <div className="note">رأس المال: المبلغ اللي يدخله المالك للمشروع. المسحوبات: ما يأخذه المالك لنفسه. القرض وسداده يظهران في الالتزامات.</div>
+      </div>
+      <div className="card" style={{ flex: '1 1 380px' }}>
+        <h2>سجل الحركات</h2>
+        {list.length === 0 ? <Empty>لا توجد حركات بعد. ابدأ بإضافة رأس المال.</Empty> : (
+          <table className="t"><thead><tr><th>التاريخ</th><th>النوع</th><th>المبلغ</th><th>الطريقة</th><th /></tr></thead>
+            <tbody>{list.map((x) => (
+              <tr key={x.id} style={x.cancelled ? { opacity: 0.45, textDecoration: 'line-through' } : undefined}>
+                <td>{fmtDate(x.date)}</td><td>{CAPITAL_LABEL[x.type]}{x.notes && <div className="sub">{x.notes}</div>}</td>
+                <td style={{ color: capitalSign(x.type) < 0 ? 'var(--red-t)' : undefined }}>{omr(x.amount)}</td><td>{PAY_LABEL[x.method]}</td>
+                <td>{!x.cancelled && <CancelBtn col="capital" id={x.id} />}</td>
+              </tr>
+            ))}</tbody></table>
+        )}
+      </div>
+    </div>
+  );
+};

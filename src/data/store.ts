@@ -19,7 +19,7 @@ export type Status = 'loading' | 'signedOut' | 'noFarm' | 'ready';
 const LABELS: Record<Collections, string> = {
   flock: 'القطيع', production: 'الإنتاج', feedPurchases: 'شراء علف', feedUsage: 'استهلاك علف',
   sales: 'مبيعات', collections: 'تحصيل', expenses: 'مصروفات', assets: 'أصول وتجهيزات',
-  income: 'إيرادات أخرى', adjustments: 'تسوية مخزون', reminders: 'تذكيرات',
+  income: 'إيرادات أخرى', capital: 'حركات التمويل', adjustments: 'تسوية مخزون', reminders: 'تذكيرات',
 };
 
 // ---------------- الحالة ----------------

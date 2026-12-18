@@ -26,7 +26,7 @@ export const emptyData = (): Data => ({
   settings: defaultSettings(),
   users: [],
   flock: [], production: [], feedPurchases: [], feedUsage: [], sales: [], collections: [],
-  expenses: [], assets: [], income: [], adjustments: [], reminders: [], audit: [],
+  expenses: [], assets: [], income: [], capital: [], adjustments: [], reminders: [], audit: [],
 });
 
 let seq = 0;
