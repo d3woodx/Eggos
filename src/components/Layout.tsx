@@ -30,7 +30,7 @@ const ICONS: Record<string, string> = {
 const Icon = ({ d }: { d: string }) => (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
 );
-const ROLE = { owner: 'المالك', operator: 'موظف تشغيل', sales: 'موظف مبيعات' } as const;
+const ROLE = { owner: 'المالك', operator: 'موظف تشغيل', sales: 'موظف مبيعات', 'operator,sales': 'موظف تشغيل ومبيعات' } as const;
 
 export default function Layout() {
   const user = useUser();

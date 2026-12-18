@@ -317,6 +317,8 @@ export const useUser = () => useStore().me;
 export const can = (u: User | undefined, area: 'finance' | 'settings' | 'operations' | 'sales') => {
   if (!u) return false;
   if (u.role === 'owner') return true;
-  if (u.role === 'operator') return area === 'operations';
-  return area === 'sales';
+  const roles = u.role.split(',');
+  if (area === 'operations') return roles.includes('operator');
+  if (area === 'sales') return roles.includes('sales');
+  return false;
 };

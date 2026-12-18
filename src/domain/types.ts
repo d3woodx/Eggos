@@ -141,7 +141,7 @@ export interface AuditEntry {
 export interface User {
   username: string;
   displayName: string;
-  role: 'owner' | 'operator' | 'sales';
+  role: 'owner' | 'operator' | 'sales' | 'operator,sales';
   passwordHash: string;
 }
 

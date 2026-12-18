@@ -6,7 +6,7 @@ import { fmtDate, today } from '../domain/dates';
 import { fromBaisa, toBaisa } from '../domain/money';
 import { CancelBtn, Field, NumIn, download, int, toast } from '../components/ui';
 
-const ROLE = { owner: 'المالك — صلاحية كاملة', operator: 'موظف تشغيل — إنتاج وعلف وقطيع', sales: 'موظف مبيعات — مبيعات وتحصيل' };
+const ROLE = { owner: 'المالك — صلاحية كاملة', operator: 'موظف تشغيل — إنتاج وعلف وقطيع', sales: 'موظف مبيعات — مبيعات وتحصيل', 'operator,sales': 'تشغيل + مبيعات — الاثنين معاً' };
 
 export default function Settings() {
   const d = useData();
