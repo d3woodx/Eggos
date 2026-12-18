@@ -89,13 +89,13 @@ label>.in,.g2>*{min-width:0}
 .stepper button{width:48px;font-size:20px}
 .stepper .v{flex:1;text-align:center;font-size:26px;font-weight:700}
 .toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);max-width:90vw;text-align:center;background:var(--green-d);color:#fff;padding:12px 20px;border-radius:12px;font-weight:600;z-index:50}
-@media (max-width:760px){
+@media (max-width:760px){.top-quick{display:none}
   .app{display:block}
   .side{display:none}
   .topbar{display:flex;position:sticky;top:0;z-index:20;align-items:center;justify-content:space-between;background:var(--green-d);color:#fff;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}
   .topbar .brand{padding:0;gap:8px}.topbar .brand b{font-size:17px}
   .iconbtn{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-weight:600;font-size:14px;cursor:pointer}
-  .main{padding:16px 14px calc(96px + env(safe-area-inset-bottom));gap:16px}
+  .main{padding:12px 14px calc(76px + env(safe-area-inset-bottom));gap:14px}
   .top h1{font-size:22px}
   .quick-actions{width:100%}
   .quick-actions>*{flex:1;padding:0 8px;font-size:14px}

@@ -64,7 +64,7 @@ export default function Layout() {
       </header>
 
       <main className="main">
-        <div className="top">
+        <div className={`top${loc.pathname === "/quick" ? " top-quick" : ""}`}>
           <div>
             <div className="sub">{fmtLong(today())}</div>
             <h1>{route.label}</h1>

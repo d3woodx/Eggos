@@ -92,10 +92,12 @@ export default function Quick() {
       </div>
       {(Object.keys(LABELS) as K[]).map((k) => (
         <div className="counter" key={k}>
-          <div className="t">{LABELS[k]}</div>
           <div className="r">
             <button className="plus" aria-label={`زيادة ${LABELS[k]}`} onClick={() => setV({ ...v, [k]: v[k] + 1 })}>+</button>
-            <input aria-label={LABELS[k]} inputMode="numeric" value={v[k]} onFocus={(e) => e.target.select()} onChange={(e) => setV({ ...v, [k]: int(normalizeDigits(e.target.value)) })} />
+            <label className="mid">
+              <span className="t">{LABELS[k]}</span>
+              <input aria-label={LABELS[k]} inputMode="numeric" value={v[k]} onFocus={(e) => e.target.select()} onChange={(e) => setV({ ...v, [k]: int(normalizeDigits(e.target.value)) })} />
+            </label>
             <button className="minus" aria-label={`إنقاص ${LABELS[k]}`} onClick={() => setV({ ...v, [k]: Math.max(0, v[k] - 1) })}>−</button>
           </div>
         </div>

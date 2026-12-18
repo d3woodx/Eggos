@@ -1,12 +1,14 @@
-.quick{max-width:430px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:12px}
-.stage{position:relative;height:250px}
+.quick{max-width:430px;margin:0 auto;width:100%;display:flex;flex-direction:column;gap:7px}
+.stage{position:relative;height:150px}
+.stage .hen{width:140px;height:119px;margin-left:-70px !important;bottom:30px !important}
+.stage .nest{width:180px;height:52px;margin-left:-90px !important;bottom:12px !important}
 .stage .hen{position:absolute;left:50%;margin-left:-100px;bottom:40px;z-index:2;overflow:visible;transform-origin:50% 90%}
 .stage .hen.go{animation:henUp 1.4s cubic-bezier(.3,.6,.3,1) 1}
 .stage .wing{transform-box:fill-box;transform-origin:85% 30%}
 .stage .hen.go .wing{animation:flap .9s ease-in-out 1}
 .stage .nest{position:absolute;z-index:2;left:50%;bottom:20px;margin-left:-120px}
-.stage .eggs{position:absolute;z-index:3;left:0;right:0;bottom:26px;display:flex;justify-content:center;gap:6px;height:40px;align-items:flex-end}
-.stage .egg{width:30px;height:38px;border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;background:#F7ECD2;border:1.5px solid #D9C49A;box-shadow:inset -5px -4px 0 rgba(180,150,90,.25)}
+.stage .eggs{position:absolute;z-index:3;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:6px;height:40px;align-items:flex-end}
+.stage .egg{width:26px;height:33px;border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;background:#F7ECD2;border:1.5px solid #D9C49A;box-shadow:inset -5px -4px 0 rgba(180,150,90,.25)}
 .stage .egg.new{animation:eggIn .9s cubic-bezier(.3,.7,.4,1) .35s both}
 .stage .bub{position:absolute;top:8px;right:22px;z-index:3;background:#fff;border:2px solid var(--ink);border-radius:18px;padding:6px 14px;font-size:16px;font-weight:700;opacity:0}
 .stage .bub.go{animation:bubble 1.6s ease-out 1}
@@ -15,12 +17,13 @@
 @keyframes eggIn{from{transform:translateY(-90px) scale(.6) rotate(-20deg);opacity:0}45%{opacity:1}70%{transform:translateY(6px) scale(1.05,.92)}85%{transform:translateY(-8px) scale(.97,1.04)}to{transform:translateY(0) scale(1)}}
 @keyframes bubble{from{transform:scale(.3);opacity:0}20%{transform:scale(1.1);opacity:1}75%{transform:scale(1);opacity:1}to{transform:scale(1);opacity:0}}
 @media (prefers-reduced-motion:reduce){.stage .hen.go,.stage .hen.go .wing,.stage .egg.new{animation:none}.stage .bub.go{animation:none;opacity:1}}
-.counter{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
-.counter .t{font-size:14px;font-weight:600;color:var(--muted);text-align:center}
+.counter{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 8px}
+.counter .t{font-size:12px;font-weight:600;color:var(--muted);text-align:center;line-height:1.2}
+.counter .mid{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center}
 .counter .r{display:flex;align-items:center;gap:10px}
-.counter button{font-size:28px;font-weight:600;width:64px;height:56px;border-radius:14px;cursor:pointer;flex:none}
+.counter button{font-size:26px;font-weight:600;width:56px;height:46px;border-radius:12px;cursor:pointer;flex:none}
 .counter .plus{border:0;background:var(--green);color:#fff}
 .counter .minus{border:1px solid var(--field);background:#fff;color:var(--ink)}
-.counter input{flex:1;min-width:0;text-align:center;font-size:32px;font-weight:700;border:0;background:transparent;color:var(--ink)}
-.addbtn{font-size:19px;font-weight:700;width:100%;min-height:58px;border:0;border-radius:16px;background:var(--yolk);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 #B07F14}
+.counter input{width:100%;min-width:0;text-align:center;font-size:26px;font-weight:700;border:0;background:transparent;color:var(--ink);padding:0;line-height:1.15}
+.addbtn{font-size:19px;font-weight:700;width:100%;min-height:52px;border:0;border-radius:16px;background:var(--yolk);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 #B07F14}
 .addbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #B07F14}
