@@ -28,6 +28,7 @@ describe('معايير القبول من وثيقة المتطلبات', () => {
 
   it('عند تسجيل استهلاك العلف ينخفض الرصيد وتظهر تكلفته', () => {
     const d = base();
+    d.settings.annualRent = 450000;
     d.feedPurchases.push({ ...m(), date: '2026-12-01', feedType: 'x', bagKg: 50, bags: 7, bagPrice: 11000 });
     expect(standardFeedKg(100, 110)).toBeCloseTo(11);
     expect(feedBalanceKg(d, '2026-12-01')).toBeCloseTo(339);
@@ -54,12 +55,14 @@ describe('معايير القبول من وثيقة المتطلبات', () => {
 
   it('الإيجار 450 سنوياً يظهر 37.500 لشهر كامل', () => {
     const d = emptyData();
+    d.settings.annualRent = 450000;
     expect(rentAccrual(d.settings, '2026-12-01', '2026-12-31')).toBe(37500);
     expect(rentAccrual(d.settings, '2026-01-01', '2026-12-31')).toBe(450000);
   });
 
   it('تقرير الشهر يطابق العمليات: إيراد − علف − مصروفات = صافي الربح', () => {
     const d = base();
+    d.settings.annualRent = 450000;
     d.feedPurchases.push({ ...m(), date: '2026-12-01', feedType: 'x', bagKg: 50, bags: 7, bagPrice: 11000 });
     for (let i = 1; i <= 30; i++) {
       const date = `2026-11-${String(i).padStart(2, '0')}`;

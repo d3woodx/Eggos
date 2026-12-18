@@ -14,7 +14,7 @@ export const defaultSettings = (): Settings => ({
   feedAlertKg: 110,
   eggAlertEggs: 30,
   lowRateDays: 3,
-  annualRent: 450000,
+  annualRent: 200000,
   rentMode: 'annual',
   costBasis: 'produced',
   openingEggs: 0,

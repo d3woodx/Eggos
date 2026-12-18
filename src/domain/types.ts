@@ -23,7 +23,7 @@ export interface Settings {
   feedAlertKg: number; // 110
   eggAlertEggs: number; // 30
   lowRateDays: number; // 3
-  annualRent: Baisa; // 450000
+  annualRent: Baisa; // 200000
   rentMode: 'annual' | 'monthly';
   costBasis: 'produced' | 'sold';
   openingEggs: number;
