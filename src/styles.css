@@ -17,8 +17,11 @@ h1,h2,h3{margin:0}
 .nav a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;color:#E6EEE8;text-decoration:none;font-weight:500}
 .nav a:hover{background:rgba(255,255,255,.08);color:#fff}
 .nav a.active{background:var(--shell);color:var(--green-d);font-weight:700}
-.side-foot{margin-top:auto;font-size:12px;color:#C9D6CC;padding:0 8px;line-height:1.7}
-.side-foot button{background:none;border:0;color:#fff;text-decoration:underline;cursor:pointer;padding:0;min-height:32px}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:10px;padding:12px 8px 0;border-top:1px solid rgba(255,255,255,.12)}
+.who{display:flex;flex-direction:column;gap:2px}.who b{font-size:14px}.who small{font-size:12px;opacity:.75}
+.side-foot .out{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;cursor:pointer;font-weight:600}
+.side-foot .out:hover{background:rgba(255,255,255,.08)}
+.topbar,.bottombar{display:none}
 .main{flex:999 1 560px;min-width:0;padding:28px 32px 48px;display:flex;flex-direction:column;gap:20px}
 .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
 .top h1{font-size:28px;margin-top:4px}
@@ -82,13 +85,31 @@ h1,h2,h3{margin:0}
 .stepper button{width:48px;font-size:20px}
 .stepper .v{flex:1;text-align:center;font-size:26px;font-weight:700}
 .toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);max-width:90vw;text-align:center;background:var(--green-d);color:#fff;padding:12px 20px;border-radius:12px;font-weight:600;z-index:50}
-@media (max-width:700px){
-  .main{padding:20px 16px 40px}
-  .side{padding:14px 12px;gap:10px}
-  .nav{flex-direction:row;overflow-x:auto;gap:6px}
-  .nav a{white-space:nowrap;padding:0 12px}
-  .side-foot{display:none}
+@media (max-width:760px){
+  .app{display:block}
+  .side{display:none}
+  .topbar{display:flex;position:sticky;top:0;z-index:20;align-items:center;justify-content:space-between;background:var(--green-d);color:#fff;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top))}
+  .topbar .brand{padding:0;gap:8px}.topbar .brand b{font-size:17px}
+  .iconbtn{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-weight:600;font-size:14px;cursor:pointer}
+  .main{padding:16px 14px calc(96px + env(safe-area-inset-bottom));gap:16px}
+  .top h1{font-size:22px}
+  .quick-actions{width:100%}
+  .quick-actions>*{flex:1;padding:0 8px;font-size:14px}
+  .card{padding:16px}
+  .kpi .v{font-size:24px}
+  .grid-kpi{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .g3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bottombar{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:30;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -2px 10px rgba(0,0,0,.05)}
+  .bottombar a,.bottombar button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;border:0;background:none;color:var(--muted);text-decoration:none;font-size:11px;font-weight:600;border-radius:10px;cursor:pointer}
+  .bottombar a.active,.bottombar button.active{color:var(--green-d);background:var(--shell)}
+  .sheet-bg{position:fixed;inset:0;z-index:40;background:rgba(20,30,22,.45);display:flex;align-items:flex-end}
+  .sheet{background:#fff;width:100%;border-radius:20px 20px 0 0;padding:18px 16px calc(84px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+  .sheet .who b{font-size:16px}.sheet .who small{color:var(--muted)}
+  .sheet-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .sheet-grid a{display:flex;align-items:center;min-height:48px;padding:0 14px;border-radius:12px;background:var(--bg);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+  .sheet-grid a.active{background:var(--green);color:#fff}
+  .btn2.danger{color:var(--red-t);gap:8px}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 }
 @media print{
   .side,.no-print{display:none!important}
