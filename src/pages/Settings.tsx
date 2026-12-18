@@ -44,7 +44,7 @@ export default function Settings() {
 
   const addUser = async () => {
     const cloud = store.isCloud;
-    if (!u.username.trim() || !u.displayName.trim() || (!(cloud && u.username.includes('@')) && u.password.length < 8)) return toast('أكمل البيانات (كلمة المرور 8 أحرف على الأقل)');
+    if (!u.username.trim() || !u.displayName.trim() || (!(cloud && u.username.includes('@')) && u.password.length < 4)) return toast('أكمل البيانات (كلمة المرور 4 أحرف على الأقل)');
     const r = await store.setUser({ ...u, username: u.username.trim() });
     if (r) return toast(r);
     toast('تم حفظ المستخدم');
@@ -52,7 +52,7 @@ export default function Settings() {
   };
   const [pw, setPw] = useState('');
   const changePw = async () => {
-    if (pw.length < 8) return toast('كلمة المرور 8 أحرف على الأقل');
+    if (pw.length < 6) return toast('كلمة المرور 6 أحرف على الأقل (أو اطلب من المالك تعيينها)');
     const r = await store.changePassword(pw);
     toast(r ?? 'تم تغيير كلمة المرور');
     if (!r) setPw('');

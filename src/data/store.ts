@@ -233,7 +233,7 @@ export const store = {
         const m = error.message;
         if (m.includes('not found')) return 'لا يوجد حساب بهذا البريد.';
         if (m.includes('bad username')) return 'اسم المستخدم: أحرف إنجليزية أو أرقام فقط (3 إلى 30)، بدون مسافات';
-        if (m.includes('short password')) return 'كلمة المرور 8 أحرف على الأقل';
+        if (m.includes('short password')) return 'كلمة المرور 4 أحرف على الأقل';
         if (m.includes('username taken')) return 'اسم المستخدم مستخدم من قبل، اختر اسماً آخر';
         return m;
       }
