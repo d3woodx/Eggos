@@ -38,15 +38,24 @@ export default function Settings() {
     try {
       const next = JSON.parse(await file.text()) as Data;
       if (next.version !== 1 || !next.settings) throw new Error();
-      if (window.confirm('سيتم استبدال كل البيانات الحالية بمحتوى الملف. متابعة؟')) { store.replaceAll(next, `استيراد ${file.name}`); toast('تم الاسترجاع'); }
+      if (window.confirm(store.isCloud ? 'ستُضاف قيود الملف غير الموجودة إلى قاعدة البيانات. متابعة؟' : 'سيتم استبدال كل البيانات الحالية بمحتوى الملف. متابعة؟')) { await store.replaceAll(next, `استيراد ${file.name}`); toast('تم الاسترجاع'); }
     } catch { toast('الملف غير صالح'); }
   };
 
   const addUser = async () => {
-    if (!u.username.trim() || !u.displayName.trim() || u.password.length < 4) return toast('أكمل البيانات (كلمة المرور 4 أحرف على الأقل)');
-    await store.setUser({ ...u, username: u.username.trim() });
+    const cloud = store.isCloud;
+    if (!u.username.trim() || !u.displayName.trim() || (!cloud && u.password.length < 8)) return toast(cloud ? 'أدخل البريد والاسم' : 'أكمل البيانات (كلمة المرور 8 أحرف على الأقل)');
+    const r = await store.setUser({ ...u, username: u.username.trim() });
+    if (r) return toast(r);
     toast('تم حفظ المستخدم');
     setU({ username: '', displayName: '', role: 'operator', password: '' });
+  };
+  const [pw, setPw] = useState('');
+  const changePw = async () => {
+    if (pw.length < 8) return toast('كلمة المرور 8 أحرف على الأقل');
+    const r = await store.changePassword(pw);
+    toast(r ?? 'تم تغيير كلمة المرور');
+    if (!r) setPw('');
   };
 
   return (
@@ -118,30 +127,34 @@ export default function Settings() {
             <tbody>{d.users.map((x) => <tr key={x.username}><td>{x.displayName} <span className="sub">({x.username})</span>{x.username === me?.username && ' · أنت'}</td><td>{ROLE[x.role]}</td></tr>)}</tbody>
           </table>
           <div className="g2">
-            <Field label="اسم الدخول"><input className="in" value={u.username} onChange={(e) => setU({ ...u, username: e.target.value })} /></Field>
+            <Field label={store.isCloud ? 'البريد الإلكتروني' : 'اسم الدخول'}><input className="in" dir="ltr" value={u.username} onChange={(e) => setU({ ...u, username: e.target.value })} /></Field>
             <Field label="الاسم الظاهر"><input className="in" value={u.displayName} onChange={(e) => setU({ ...u, displayName: e.target.value })} /></Field>
             <Field label="الدور"><select className="in" value={u.role} onChange={(e) => setU({ ...u, role: e.target.value as User['role'] })}>{Object.entries(ROLE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>
-            <Field label="كلمة المرور"><input className="in" type="password" value={u.password} onChange={(e) => setU({ ...u, password: e.target.value })} /></Field>
+            {!store.isCloud && <Field label="كلمة المرور"><input className="in" type="password" value={u.password} onChange={(e) => setU({ ...u, password: e.target.value })} /></Field>}
           </div>
           <button className="btn2" onClick={addUser}>حفظ المستخدم</button>
-          <div className="note">لتغيير كلمة مرورك أدخل اسم دخولك نفسه وكلمة مرور جديدة. المستخدمون الآخرون يعملون على هذا الجهاز فقط إلى أن تُفعَّل قاعدة البيانات المركزية.</div>
+          <div className="note">{store.isCloud ? 'لإضافة موظف: يُنشئ حسابه أولاً من صفحة الدخول («إنشاء حساب جديد»)، ثم تضيف بريده هنا مع دوره.' : 'المستخدمون يعملون على هذا الجهاز فقط في الوضع المحلي.'}</div>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <input className="in" type="password" dir="ltr" placeholder="كلمة مرور جديدة لحسابي" value={pw} onChange={(e) => setPw(e.target.value)} />
+            <button className="btn2" onClick={changePw}>تغيير</button>
+          </div>
         </div>
 
         <div className="card form">
           <h2>البيانات والنسخ الاحتياطي</h2>
-          <div className="note">البيانات محفوظة حالياً على هذا الجهاز، مع نسخة تلقائية يومية لآخر 7 أيام. نزّل نسخة كاملة بانتظام واحتفظ بها.</div>
+          <div className="note">{store.isCloud ? 'البيانات محفوظة في قاعدة بيانات مركزية ومشتركة بين أجهزتك ومستخدميك. نزّل نسخة كاملة بانتظام واحتفظ بها. الاسترجاع يضيف القيود الناقصة ولا يحذف شيئاً.' : 'البيانات محفوظة على هذا الجهاز، مع نسخة تلقائية يومية لآخر 7 أيام. نزّل نسخة كاملة بانتظام واحتفظ بها.'}</div>
           <div className="actions">
             <button className="btn2" onClick={() => download(`eggos-نسخة-${today()}.json`, JSON.stringify(store.get(), null, 1), 'application/json')}>تنزيل نسخة كاملة</button>
             <label className="btn2" style={{ cursor: 'pointer' }}>استرجاع من ملف<input type="file" accept="application/json" hidden onChange={(e) => importFile(e.target.files?.[0])} /></label>
           </div>
           {store.backups().length > 0 && (
-            <Field label="استرجاع نسخة تلقائية">
-              <select className="in" defaultValue="" onChange={(e) => { if (e.target.value && window.confirm(`استرجاع نسخة ${e.target.value}؟ سيتم استبدال البيانات الحالية.`)) store.restoreBackup(e.target.value); }}>
+            <Field label="استرجاع نسخة محفوظة على هذا الجهاز">
+              <select className="in" defaultValue="" onChange={(e) => { if (e.target.value && window.confirm(`استرجاع نسخة ${e.target.value}؟`)) void store.restoreBackup(e.target.value); }}>
                 <option value="">اختر يوماً…</option>{store.backups().map((b) => <option key={b}>{b}</option>)}
               </select>
             </Field>
           )}
-          <button className="btn2" onClick={() => { if (window.confirm('تحميل بيانات تجريبية (من وثيقة المتطلبات) سيستبدل البيانات الحالية. نزّل نسخة أولاً إن كانت لديك بيانات حقيقية. متابعة؟')) store.replaceAll(demoData(store.get()), 'تحميل بيانات تجريبية'); }}>تحميل بيانات تجريبية</button>
+          {!store.isCloud && <button className="btn2" onClick={() => { if (window.confirm('تحميل بيانات تجريبية (من وثيقة المتطلبات) سيستبدل البيانات الحالية. نزّل نسخة أولاً إن كانت لديك بيانات حقيقية. متابعة؟')) void store.replaceAll(demoData(store.get()), 'تحميل بيانات تجريبية'); }}>تحميل بيانات تجريبية</button>}
         </div>
       </div>
 

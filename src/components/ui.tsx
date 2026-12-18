@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { store } from '../data/store';
+import { setErrorHandler, store } from '../data/store';
 
 export const Kpi = ({ label, value, unit, hint, hint2, hero, tone }: { label: string; value: ReactNode; unit?: string; hint?: ReactNode; hint2?: ReactNode; hero?: boolean; tone?: 'bad' | 'ok' }) => (
   <div className={`card kpi${hero ? ' hero' : ''}`}>
@@ -38,8 +38,8 @@ let toastSet: ((s: string) => void) | null = null;
 export const toast = (s: string) => toastSet?.(s);
 export const Toaster = () => {
   const [msg, setMsg] = useState('');
-  useEffect(() => { toastSet = setMsg; return () => { toastSet = null; }; }, []);
-  useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(''), 2600); return () => clearTimeout(t); }, [msg]);
+  useEffect(() => { toastSet = setMsg; setErrorHandler(setMsg); return () => { toastSet = null; }; }, []);
+  useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(''), msg.startsWith('تعذّر') ? 6000 : 2600); return () => clearTimeout(t); }, [msg]);
   return msg ? <div className="toast" role="status">{msg}</div> : null;
 };
 

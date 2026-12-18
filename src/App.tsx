@@ -1,6 +1,6 @@
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import Layout, { ROUTES } from './components/Layout';
-import { can, useUser } from './data/store';
+import { can, store, useStore } from './data/store';
 import Dashboard from './pages/Dashboard';
 import Quick from './pages/Quick';
 import Flock from './pages/Flock';
@@ -11,17 +11,30 @@ import Sales from './pages/Sales';
 import Expenses from './pages/Expenses';
 import Reports from './pages/Reports';
 import Settings from './pages/Settings';
-import Login from './pages/Login';
+import Login, { CreateFarm } from './pages/Login';
+import { EggLogo } from './components/ui';
 
 const PAGES: Record<string, () => React.JSX.Element> = {
   '/': Dashboard, '/quick': Quick, '/flock': Flock, '/production': Production, '/feed': Feed,
   '/stock': Stock, '/sales': Sales, '/expenses': Expenses, '/reports': Reports, '/settings': Settings,
 };
 
+const Center = ({ children }: { children: React.ReactNode }) => (
+  <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24, textAlign: 'center' }}>{children}</div>
+);
+
 export default function App() {
-  const user = useUser();
-  if (!user) return <Login />;
-  const allowed = ROUTES.filter((r) => can(user, r.area));
+  const { status, me, errorMsg } = useStore();
+  if (status === 'loading')
+    return (
+      <Center>
+        <EggLogo size={64} />
+        {errorMsg ? <><div className="alert err">تعذّر الاتصال بقاعدة البيانات: {errorMsg}</div><button className="btn" onClick={() => store.reload()}>إعادة المحاولة</button></> : <div className="sub">جارٍ التحميل…</div>}
+      </Center>
+    );
+  if (status === 'signedOut') return <Login />;
+  if (status === 'noFarm') return <CreateFarm />;
+  const allowed = ROUTES.filter((r) => can(me, r.area));
   return (
     <HashRouter>
       <Routes>

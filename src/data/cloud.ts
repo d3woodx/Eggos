@@ -1,0 +1,23 @@
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+
+const url = import.meta.env.VITE_SUPABASE_URL;
+const key = import.meta.env.VITE_SUPABASE_KEY;
+
+/** موجود فقط إذا ضُبطت متغيرات Supabase؛ بدونها يعمل الموقع بالحفظ المحلي */
+export const sb: SupabaseClient | null = url && key ? createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true } }) : null;
+export const isCloud = !!sb;
+
+export const COLLECTIONS = ['flock', 'production', 'feedPurchases', 'feedUsage', 'sales', 'collections', 'expenses', 'assets', 'income', 'adjustments', 'reminders'] as const;
+
+export interface RecordRow {
+  id: string;
+  farm_id: string;
+  collection: (typeof COLLECTIONS)[number];
+  date: string | null;
+  payload: Record<string, unknown>;
+  created_at: string;
+  created_by_name: string;
+  cancelled_at: string | null;
+  cancelled_by_name: string | null;
+  cancel_reason: string | null;
+}
