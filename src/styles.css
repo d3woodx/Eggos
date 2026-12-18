@@ -44,6 +44,10 @@ h1,h2,h3{margin:0}
 .kpi.hero .l,.kpi.hero .h{color:#D5E3D8}
 .lbl{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);font-weight:500;min-width:0}
 .in{font-size:16px;padding:10px 12px;border:1px solid var(--field);border-radius:10px;background:#fff;color:var(--ink);width:100%;min-height:44px}
+.in{min-width:0;max-width:100%;box-sizing:border-box}
+input.in[type=date],input.in[type=month],input.in[type=time]{-webkit-appearance:none;appearance:none;display:block;height:44px;min-height:44px;line-height:22px;text-align:start}
+input.in[type=date]::-webkit-date-and-time-value,input.in[type=month]::-webkit-date-and-time-value{text-align:start;margin:0}
+label>.in,.g2>*{min-width:0}
 .in:focus,.btn:focus-visible,.btn2:focus-visible{outline:3px solid var(--yolk);outline-offset:1px}
 .btn{font-size:15px;font-weight:600;border:0;border-radius:10px;padding:0 18px;min-height:44px;cursor:pointer;background:var(--green);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .btn:hover{background:var(--green-t);color:#fff}
