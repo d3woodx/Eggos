@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { store, useData, useUser } from '../data/store';
+import { shownName, store, useData, useUser } from '../data/store';
 import { demoData } from '../data/defaults';
 import type { Data, Settings as S, User } from '../domain/types';
 import { fmtDate, today } from '../domain/dates';
@@ -44,7 +44,7 @@ export default function Settings() {
 
   const addUser = async () => {
     const cloud = store.isCloud;
-    if (!u.username.trim() || !u.displayName.trim() || (!cloud && u.password.length < 8)) return toast(cloud ? 'أدخل البريد والاسم' : 'أكمل البيانات (كلمة المرور 8 أحرف على الأقل)');
+    if (!u.username.trim() || !u.displayName.trim() || (!(cloud && u.username.includes('@')) && u.password.length < 8)) return toast('أكمل البيانات (كلمة المرور 8 أحرف على الأقل)');
     const r = await store.setUser({ ...u, username: u.username.trim() });
     if (r) return toast(r);
     toast('تم حفظ المستخدم');
@@ -124,16 +124,16 @@ export default function Settings() {
         <div className="card form">
           <h2>المستخدمون والصلاحيات</h2>
           <table className="t"><thead><tr><th>المستخدم</th><th>الدور</th></tr></thead>
-            <tbody>{d.users.map((x) => <tr key={x.username}><td>{x.displayName} <span className="sub">({x.username})</span>{x.username === me?.username && ' · أنت'}</td><td>{ROLE[x.role]}</td></tr>)}</tbody>
+            <tbody>{d.users.map((x) => <tr key={x.username}><td>{x.displayName} <span className="sub" dir="ltr">({shownName(x.username)})</span>{x.username === me?.username && ' · أنت'}</td><td>{ROLE[x.role]}</td></tr>)}</tbody>
           </table>
           <div className="g2">
-            <Field label={store.isCloud ? 'البريد الإلكتروني' : 'اسم الدخول'}><input className="in" dir="ltr" value={u.username} onChange={(e) => setU({ ...u, username: e.target.value })} /></Field>
+            <Field label="اسم المستخدم"><input className="in" dir="ltr" autoCapitalize="none" autoCorrect="off" placeholder="مثال: ali" value={u.username} onChange={(e) => setU({ ...u, username: e.target.value })} /></Field>
             <Field label="الاسم الظاهر"><input className="in" value={u.displayName} onChange={(e) => setU({ ...u, displayName: e.target.value })} /></Field>
             <Field label="الدور"><select className="in" value={u.role} onChange={(e) => setU({ ...u, role: e.target.value as User['role'] })}>{Object.entries(ROLE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>
-            {!store.isCloud && <Field label="كلمة المرور"><input className="in" type="password" value={u.password} onChange={(e) => setU({ ...u, password: e.target.value })} /></Field>}
+            {<Field label="كلمة المرور"><input className="in" type="password" dir="ltr" autoComplete="new-password" value={u.password} onChange={(e) => setU({ ...u, password: e.target.value })} /></Field>}
           </div>
           <button className="btn2" onClick={addUser}>حفظ المستخدم</button>
-          <div className="note">{store.isCloud ? 'لإضافة موظف: يُنشئ حسابه أولاً من صفحة الدخول («إنشاء حساب جديد»)، ثم تضيف بريده هنا مع دوره.' : 'المستخدمون يعملون على هذا الجهاز فقط في الوضع المحلي.'}</div>
+          <div className="note">{store.isCloud ? 'أضف الموظف باسم مستخدم (أحرف إنجليزية أو أرقام) وكلمة مرور، ثم أعطه إياهما ليدخل بهما من صفحة الدخول. لتغيير كلمة مرور موظف أو دوره: اكتب اسم المستخدم نفسه بكلمة مرور جديدة واحفظ.' : 'المستخدمون يعملون على هذا الجهاز فقط في الوضع المحلي.'}</div>
           <div style={{ display: 'flex', gap: 8 }}>
             <input className="in" type="password" dir="ltr" placeholder="كلمة مرور جديدة لحسابي" value={pw} onChange={(e) => setPw(e.target.value)} />
             <button className="btn2" onClick={changePw}>تغيير</button>

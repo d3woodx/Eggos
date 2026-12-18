@@ -225,8 +225,18 @@ export const store = {
   /** محلياً: يضيف/يعدّل مستخدماً بكلمة مرور. سحابياً: يضيف عضواً سجّل حسابه مسبقاً (بالبريد) */
   async setUser(u: Omit<User, 'passwordHash'> & { password?: string }): Promise<string | null> {
     if (isCloud) {
-      const { error } = await sb!.rpc('add_member', { f: farmId, member_email: u.username, member_role: u.role, member_name: u.displayName });
-      if (error) return error.message.includes('not found') ? 'لا يوجد حساب بهذا البريد. اطلب من الموظف إنشاء حساب أولاً من صفحة الدخول.' : error.message;
+      const name = u.username.trim().toLowerCase();
+      const { error } = name.includes('@')
+        ? await sb!.rpc('add_member', { f: farmId, member_email: name, member_role: u.role, member_name: u.displayName })
+        : await sb!.rpc('add_username_member', { f: farmId, uname: name, pw: u.password ?? '', member_role: u.role, member_name: u.displayName });
+      if (error) {
+        const m = error.message;
+        if (m.includes('not found')) return 'لا يوجد حساب بهذا البريد.';
+        if (m.includes('bad username')) return 'اسم المستخدم: أحرف إنجليزية أو أرقام فقط (3 إلى 30)، بدون مسافات';
+        if (m.includes('short password')) return 'كلمة المرور 8 أحرف على الأقل';
+        if (m.includes('username taken')) return 'اسم المستخدم مستخدم من قبل، اختر اسماً آخر';
+        return m;
+      }
       await loadCloud();
       return null;
     }
@@ -260,7 +270,7 @@ export const store = {
 
   async login(username: string, password: string, remember: boolean): Promise<boolean> {
     if (isCloud) {
-      const { error } = await sb!.auth.signInWithPassword({ email: username.trim(), password });
+      const { error } = await sb!.auth.signInWithPassword({ email: toEmail(username), password });
       if (error) return false;
       await loadCloud();
       return true;
@@ -288,6 +298,11 @@ export const store = {
     emit();
   },
 };
+
+/** اسم مستخدم بدون @ يتحول إلى بريد داخلي (لا يُرسل له شيء) */
+export const USER_DOMAIN = '@eggos.local';
+export const toEmail = (name: string) => { const n = name.trim().toLowerCase(); return n.includes('@') ? n : n + USER_DOMAIN; };
+export const shownName = (email: string) => email.endsWith(USER_DOMAIN) ? email.slice(0, -USER_DOMAIN.length) : email;
 
 async function hash(user: string, pw: string) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`eggos:${user}:${pw}`));

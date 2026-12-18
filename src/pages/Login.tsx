@@ -44,13 +44,14 @@ export default function Login() {
         }
         await store.setUser({ username: f.username.trim(), displayName: f.displayName.trim(), role: 'owner', password: f.password });
       }
-      if (!(await store.login(f.username, f.password, f.remember))) setErr(cloud ? 'البريد أو كلمة المرور غير صحيحة، أو لم يُؤكَّد البريد بعد' : 'اسم الدخول أو كلمة المرور غير صحيحة');
+      if (!(await store.login(f.username, f.password, f.remember))) setErr(cloud ? 'اسم المستخدم أو كلمة المرور غير صحيحة' : 'اسم الدخول أو كلمة المرور غير صحيحة');
     } finally { setBusy(false); }
   };
 
   const forgot = async () => {
     setErr(''); setInfo('');
     if (!f.username.trim()) return setErr('اكتب بريدك الإلكتروني أولاً');
+    if (!f.username.includes('@')) return setErr('حسابات أسماء المستخدمين: اطلب من المالك تعيين كلمة مرور جديدة لك من الإعدادات.');
     const r = await store.resetPassword(f.username);
     if (r) setErr(r); else setInfo('أرسلنا رابط استعادة كلمة المرور إلى بريدك. بعد الدخول غيّرها من الإعدادات.');
   };
@@ -59,7 +60,7 @@ export default function Login() {
     <Shell title={d.settings.farmName} sub={signup ? (cloud ? 'إنشاء حساب جديد' : 'أنشئ حساب المالك لبدء الاستخدام') : 'إدارة الدجاج البيّاض والإنتاج والمبيعات'}>
       <form className="card form" onSubmit={submit}>
         {signup && !cloud && <label style={lbl}>اسمك<input className="in" value={f.displayName} onChange={(e) => setF({ ...f, displayName: e.target.value })} /></label>}
-        <label style={lbl}>{cloud ? 'البريد الإلكتروني' : 'اسم الدخول'}<input className="in" type={cloud ? 'email' : 'text'} dir="ltr" autoComplete={cloud ? 'email' : 'username'} value={f.username} onChange={(e) => setF({ ...f, username: e.target.value })} /></label>
+        <label style={lbl}>{cloud ? (signup ? 'البريد الإلكتروني' : 'اسم المستخدم أو البريد') : 'اسم الدخول'}<input className="in" type={cloud && signup ? 'email' : 'text'} dir="ltr" autoCapitalize="none" autoCorrect="off" autoComplete={cloud && signup ? 'email' : 'username'} value={f.username} onChange={(e) => setF({ ...f, username: e.target.value })} /></label>
         <label style={lbl}>كلمة المرور<input className="in" type="password" dir="ltr" autoComplete={signup ? 'new-password' : 'current-password'} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} /></label>
         {signup && <label style={lbl}>تأكيد كلمة المرور<input className="in" type="password" dir="ltr" autoComplete="new-password" value={f.password2} onChange={(e) => setF({ ...f, password2: e.target.value })} /></label>}
         {!cloud && <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, minHeight: 44 }}><input type="checkbox" checked={f.remember} onChange={(e) => setF({ ...f, remember: e.target.checked })} style={{ width: 18, height: 18 }} /> تذكرني على هذا الجهاز</label>}
